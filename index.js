@@ -65,8 +65,46 @@ client.on("interactionCreate", async interaction => {
     }
 });
 
+// DISCORD CONNECTION DIAGNOSTICS
+
+client.on("debug", (message) => {
+    console.log("[DISCORD DEBUG]", message);
+});
+
 client.on("warn", (warning) => {
-    console.warn("Discord warning:", warning);
+    console.warn("[DISCORD WARNING]", warning);
+});
+
+client.on("error", (error) => {
+    console.error("[DISCORD CLIENT ERROR]", error);
+});
+
+client.on("shardReady", (id) => {
+    console.log(`[DISCORD] Shard ${id} is ready`);
+});
+
+client.on("shardReconnecting", (id) => {
+    console.log(`[DISCORD] Shard ${id} is reconnecting`);
+});
+
+client.on("shardDisconnect", (event, id) => {
+    console.error(`[DISCORD] Shard ${id} disconnected`, {
+        code: event?.code,
+        reason: event?.reason
+    });
+});
+
+client.on("shardError", (error, id) => {
+    console.error(`[DISCORD] Shard ${id} error:`, error);
+});
+
+client.on("invalidated", () => {
+    console.error("[DISCORD] Discord session invalidated");
+});
+
+client.on("ready", () => {
+    console.log("[DISCORD] READY EVENT FIRED");
+    console.log(`[DISCORD] Logged in as ${client.user.tag}`);
 });
 
 console.log("Attempting Discord login...");
