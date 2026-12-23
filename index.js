@@ -136,4 +136,6 @@ client.on("ready", () => {
 console.log("Attempting Discord login...");
 console.log("TOKEN environment variable exists:", !!process.env.TOKEN);
 
-testDiscordConnection();
+client.login(process.env.TOKEN).catch(error => {
+    console.error("[DISCORD] Login failed:", error);
+});
