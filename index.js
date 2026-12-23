@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
-const { Client, Collection, GatewayIntentBits} = require("discord.js");
+const { Client, Collection, GatewayIntentBits } = require("discord.js");
 require("dotenv").config();
 
 // HEALTH SERVER
@@ -15,9 +15,9 @@ app.listen(port, "0.0.0.0", () => {
     console.log(`Health server listening on port ${port}`);
 });
 
-const client = new Client({ 
-    partials: [ "MESSAGE", "CHANNEL", "REACTION"],
-    intents: [ GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent ] 
+const client = new Client({
+    partials: ["MESSAGE", "CHANNEL", "REACTION"],
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
 });
 
 //COMMAND PATHING
@@ -26,7 +26,7 @@ const commandsPath = path.join(__dirname, "commands");
 const commandFolders = fs.readdirSync(commandsPath)
     .filter(file => fs.statSync(path.join(commandsPath, file)).isDirectory());
 
-for(const folder of commandFolders) {
+for (const folder of commandFolders) {
     const folderPath = path.join(__dirname, "commands", folder);
     const commandFiles = fs.readdirSync(folderPath).filter(file => file.endsWith(".js"));
     commandFiles.forEach(file => {
@@ -41,28 +41,37 @@ const eventsPath = path.join(__dirname, 'events');
 const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js'));
 
 for (const file of eventFiles) {
-	const filePath = path.join(eventsPath, file);
-	const event = require(filePath);
-	if (event.once) {
-		client.once(event.name, (...args) => event.execute(...args));
-	} else {
-		client.on(event.name, (...args) => event.execute(...args));
-	}
+    const filePath = path.join(eventsPath, file);
+    const event = require(filePath);
+    if (event.once) {
+        client.once(event.name, (...args) => event.execute(...args));
+    } else {
+        client.on(event.name, (...args) => event.execute(...args));
+    }
 }
 
 client.on("interactionCreate", async interaction => {
-    if(!interaction.isChatInputCommand()) return;
+    if (!interaction.isChatInputCommand()) return;
 
     const command = client.commands.get(interaction.commandName);
 
-    if(!command) return;
+    if (!command) return;
 
     try {
         await command.execute(interaction);
-    } catch(error) {
+    } catch (error) {
         console.error(error);
-        await interaction.reply({ content: "There was an error while executing this command",  ephemeral: true });
+        await interaction.reply({ content: "There was an error while executing this command", ephemeral: true });
     }
 });
 
-client.login(process.env.TOKEN);
+client.on("warn", (warning) => {
+    console.warn("Discord warning:", warning);
+});
+
+console.log("Attempting Discord login...");
+console.log("TOKEN environment variable exists:", !!process.env.TOKEN);
+
+client.login(process.env.TOKEN).catch(error => {
+    console.error("Discord login failed:", error);
+});
