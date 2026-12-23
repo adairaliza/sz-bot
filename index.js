@@ -68,31 +68,79 @@ for (const file of eventFiles) {
 }
 
 // SLASH COMMAND HANDLING
+
+// SLASH COMMAND HANDLING
 client.on("interactionCreate", async interaction => {
     if (!interaction.isChatInputCommand()) return;
 
+    console.log(`[INTERACTION RECEIVED] /${interaction.commandName}`);
+
     const command = client.commands.get(interaction.commandName);
 
-    if (!command) return;
+    if (!command) {
+        console.error(
+            `[COMMAND NOT FOUND] /${interaction.commandName}`,
+            "Loaded commands:",
+            [...client.commands.keys()]
+        );
+
+        await interaction.reply({
+            content: "I received this command, but could not find its handler.",
+            ephemeral: true
+        }).catch(error => {
+            console.error("[MISSING COMMAND REPLY ERROR]", error);
+        });
+
+        return;
+    }
+
+    console.log(`[COMMAND FOUND] /${interaction.commandName}`);
 
     try {
         await command.execute(interaction);
+
+        console.log(`[COMMAND COMPLETED] /${interaction.commandName}`);
     } catch (error) {
-        console.error("[COMMAND ERROR]", error);
+        console.error(`[COMMAND ERROR] /${interaction.commandName}`, error);
+
+        const response = {
+            content: "There was an error while executing this command.",
+            ephemeral: true
+        };
 
         if (interaction.replied || interaction.deferred) {
-            await interaction.followUp({
-                content: "There was an error while executing this command.",
-                ephemeral: true
-            });
+            await interaction.followUp(response).catch(console.error);
         } else {
-            await interaction.reply({
-                content: "There was an error while executing this command.",
-                ephemeral: true
-            });
+            await interaction.reply(response).catch(console.error);
         }
     }
 });
+
+// client.on("interactionCreate", async interaction => {
+//     if (!interaction.isChatInputCommand()) return;
+
+//     const command = client.commands.get(interaction.commandName);
+
+//     if (!command) return;
+
+//     try {
+//         await command.execute(interaction);
+//     } catch (error) {
+//         console.error("[COMMAND ERROR]", error);
+
+//         if (interaction.replied || interaction.deferred) {
+//             await interaction.followUp({
+//                 content: "There was an error while executing this command.",
+//                 ephemeral: true
+//             });
+//         } else {
+//             await interaction.reply({
+//                 content: "There was an error while executing this command.",
+//                 ephemeral: true
+//             });
+//         }
+//     }
+// });
 
 // DISCORD CONNECTION DIAGNOSTICS
 
