@@ -66,11 +66,6 @@ client.on("interactionCreate", async interaction => {
 });
 
 // DISCORD CONNECTION DIAGNOSTICS
-
-client.on("debug", (message) => {
-    console.log("[DISCORD DEBUG]", message);
-});
-
 client.on("warn", (warning) => {
     console.warn("[DISCORD WARNING]", warning);
 });
@@ -109,7 +104,43 @@ client.on("ready", () => {
 
 console.log("Attempting Discord login...");
 console.log("TOKEN environment variable exists:", !!process.env.TOKEN);
+// DISCORD CONNECTION TEST
 
-client.login(process.env.TOKEN).catch(error => {
-    console.error("Discord login failed:", error);
-});
+async function testDiscordConnection() {
+    console.log("[NETWORK CHECK] Testing Discord API connectivity...");
+
+    try {
+        const response = await fetch(
+            "https://discord.com/api/gateway",
+            { signal: AbortSignal.timeout(10000) }
+        );
+
+        console.log("[NETWORK CHECK] Discord API status:", response.status);
+
+        const data = await response.json();
+        console.log("[NETWORK CHECK] Gateway URL received:", !!data.url);
+
+    } catch (error) {
+        console.error("[NETWORK CHECK] Discord API request failed:", error);
+        console.error("[NETWORK CHECK] Error code:", error.cause?.code);
+    }
+
+    console.log("[DISCORD] Starting login...");
+
+    client.login(process.env.TOKEN)
+        .then(() => {
+            console.log("[DISCORD] client.login() resolved successfully");
+        })
+        .catch(error => {
+            console.error("[DISCORD] Login failed:", error);
+        });
+
+    setTimeout(() => {
+        if (!client.isReady()) {
+            console.error("[DISCORD] WARNING: Still not ready after 30 seconds");
+            console.error("[DISCORD] WebSocket status:", client.ws.status);
+        }
+    }, 30000);
+}
+
+testDiscordConnection();
