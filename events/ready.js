@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 module.exports = {
-	name: 'ready',
+	name: 'clientReady',
 	once: true,
 	execute(client) {
 		mongoose.connect(process.env.MONGO_URI, {
