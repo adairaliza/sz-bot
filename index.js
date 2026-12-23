@@ -132,56 +132,6 @@ client.on("ready", () => {
     console.log(`[DISCORD] Logged in as ${client.user.tag}`);
 });
 
-// AUTHENTICATED DISCORD GATEWAY TEST
-
-async function testDiscordConnection() {
-    console.log("[NETWORK CHECK] Testing authenticated Discord Gateway endpoint...");
-
-    try {
-        const response = await fetch(
-            "https://discord.com/api/v10/gateway/bot",
-            {
-                headers: {
-                    Authorization: `Bot ${process.env.TOKEN}`
-                },
-                signal: AbortSignal.timeout(10000)
-            }
-        );
-
-        console.log("[NETWORK CHECK] Status:", response.status);
-        console.log("[NETWORK CHECK] Retry-After:", response.headers.get("retry-after"));
-        console.log("[NETWORK CHECK] Rate limit scope:", response.headers.get("x-ratelimit-scope"));
-        console.log("[NETWORK CHECK] Global rate limit:", response.headers.get("x-ratelimit-global"));
-
-        const data = await response.json();
-
-        console.log("[NETWORK CHECK] Response message:", data.message || "None");
-        console.log("[NETWORK CHECK] Gateway URL received:", !!data.url);
-        console.log("[NETWORK CHECK] Shard information received:", !!data.shards);
-
-    } catch (error) {
-        console.error("[NETWORK CHECK] Request failed:", error);
-        console.error("[NETWORK CHECK] Error code:", error.cause?.code);
-    }
-
-    console.log("[DISCORD] Starting login...");
-
-    client.login(process.env.TOKEN)
-        .then(() => {
-            console.log("[DISCORD] Login resolved");
-        })
-        .catch(error => {
-            console.error("[DISCORD] Login failed:", error);
-        });
-
-    setTimeout(() => {
-        if (!client.isReady()) {
-            console.error("[DISCORD] Still not ready after 30 seconds");
-            console.error("[DISCORD] WebSocket status:", client.ws.status);
-        }
-    }, 30000);
-}
-
 // STARTUP
 console.log("Attempting Discord login...");
 console.log("TOKEN environment variable exists:", !!process.env.TOKEN);
