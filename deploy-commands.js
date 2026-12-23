@@ -9,7 +9,7 @@ const commandsPath = path.join(__dirname, "commands");
 const commandFolders = fs.readdirSync(commandsPath)
     .filter(file => fs.statSync(path.join(commandsPath, file)).isDirectory());
 
-for(const folder of commandFolders) {
+for (const folder of commandFolders) {
     const folderPath = path.join(__dirname, "commands", folder);
     const commandFiles = fs.readdirSync(folderPath).filter(file => file.endsWith(".js"))
     commandFiles.forEach(file => {
@@ -22,6 +22,23 @@ for(const folder of commandFolders) {
 
 const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
 
-rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID), { body: commands })
-    .then(() => console.log("Successfully updated and registered commands!"))
-    .catch(console.error);
+rest.put(
+    Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID),
+    { body: commands }
+)
+    .then(registeredCommands => {
+        console.log("Successfully updated and registered commands!");
+
+        console.log(
+            "[REGISTERED COMMANDS]",
+            registeredCommands.map(command => command.name)
+        );
+
+        console.log(
+            "[REGISTERED COMMAND COUNT]",
+            registeredCommands.length
+        );
+    })
+    .catch(error => {
+        console.error("[COMMAND REGISTRATION ERROR]", error);
+    });
